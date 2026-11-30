@@ -13,6 +13,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+### Added
+- CostCenter resource
 ### Fixed
 - expand parameter ignored by CorporateCard::get and CorporateHolder::get
 
