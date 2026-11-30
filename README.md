@@ -41,6 +41,7 @@ is as easy as sending a text message to your client!
     - [TaxPayments](#create-tax-payment): Pay taxes
     - [DarfPayments](#create-darf-payment): Pay DARFs
     - [PaymentPreviews](#preview-payment-information-before-executing-the-payment): Preview all sorts of payments
+    - [CostCenters](#create-a-costcenter): Manage the cost centers that approve your payment requests
     - [PaymentRequest](#create-payment-requests-to-be-approved-by-authorized-people-in-a-cost-center): Request a payment approval to a cost center
     - [CorporateHolders](#create-corporateholders): Manage cardholders
     - [CorporateCard](#create-corporatecard): Create virtual and/or physical cards
@@ -1835,6 +1836,115 @@ foreach ($previews as $preview) {
 ```
 
 **Note**: Instead of using PaymentPreview objects, you can also pass each element directly in array format, without using the constructor
+
+## Create a CostCenter
+
+CostCenters group your payment requests. Each one defines who can view and create requests in it,
+the approval rules every request must satisfy before it is paid and an optional policy restricting
+which payment types and receivers are allowed.
+Approving, denying and scheduling payment requests is done exclusively in our website.
+
+```php
+use StarkBank\CostCenter;
+use StarkBank\CostCenter\Eligible;
+use StarkBank\CostCenter\Policy;
+use StarkBank\CostCenter\Rule;
+use StarkBank\CostCenter\User;
+
+
+$center = CostCenter::create([
+    "name" => "#marketing",
+    "selfApproval" => false,
+    "users" => [
+        new User([
+            "id" => "5656565656565656",
+            "type" => "member",
+            "permissions" => ["view", "request", "schedule"]
+        ]),
+        new User([
+            "id" => "4545454545454545",
+            "type" => "member",
+            "permissions" => ["view"]
+        ]),
+    ],
+    "rules" => [
+        new Rule([
+            "name" => "Default",
+            "amountTrigger" => 1,
+            "approvalsRequired" => 1,
+            "eligibles" => [
+                new Eligible(["id" => "4545454545454545", "type" => "member"])
+            ]
+        ]),
+    ],
+    "policy" => new Policy([
+        "paymentTypes" => ["transfer", "brcode-payment"],
+        "allowedTaxIds" => ["20.018.183/0001-80"]
+    ])
+]);
+
+print_r($center);
+```
+
+**Note**: At least one rule must have an amountTrigger of 1 cent, so that every request activates at least one rule.
+
+**Note**: Instead of using CostCenter\User, CostCenter\Rule, CostCenter\Eligible and CostCenter\Policy objects, you can also pass each element in array format
+
+## Query CostCenters
+
+You can search for cost centers by name, ids or both.
+Search matches may be spread across pages, so avoid the limit parameter when searching:
+
+```php
+use StarkBank\CostCenter;
+
+$centers = CostCenter::query(["search" => "#marketing"]);
+
+foreach($centers as $center){
+    print_r($center);
+}
+```
+
+## Get a CostCenter
+
+You can get a single cost center by its id:
+
+```php
+use StarkBank\CostCenter;
+
+$center = CostCenter::get("5155165527080960", ["expand" => ["emailBoxes"]]);
+
+print_r($center);
+```
+
+## Update a CostCenter
+
+You can update a cost center by its id. The parameters you do not send are kept unchanged,
+but users and rules replace the whole list and a partial policy clears the restrictions it leaves out:
+
+```php
+use StarkBank\CostCenter;
+use StarkBank\CostCenter\Policy;
+
+$center = CostCenter::update(
+    "5155165527080960",
+    ["policy" => new Policy(["paymentTypes" => ["transfer", "boleto-payment"]])]
+);
+
+print_r($center);
+```
+
+## Delete a CostCenter
+
+You can delete a cost center by its id. Its pending payment requests are not canceled, so resolve them first:
+
+```php
+use StarkBank\CostCenter;
+
+$center = CostCenter::delete("5155165527080960");
+
+print_r($center);
+```
 
 ## Create payment requests to be approved by authorized people in a cost center
 

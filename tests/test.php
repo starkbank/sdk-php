@@ -60,6 +60,7 @@ include_once("workspace.php");
 include_once("event.php");
 include_once("merchantCategory.php");
 include_once("merchantCountry.php");
+include_once("costCenter.php");
 include_once("paymentRequest.php");
 include_once("paymentPreview.php");
 include_once("institution.php");
