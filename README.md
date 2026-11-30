@@ -33,6 +33,7 @@ is as easy as sending a text message to your client!
     - [Invoices](#create-invoices): Reconciled receivables (dynamic Pix QR Codes)
     - [DynamicBrcode](#create-dynamicbrcodes): Simplified reconciled receivables (dynamic Pix QR Codes)
     - [Deposits](#query-deposits): Other cash-ins (static Pix QR Codes, manual Pix, etc)
+    - [FixedInvestments](#create-fixedinvestments): Apply your balance in a CDI-indexed digital fixed income product
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
@@ -1812,6 +1813,120 @@ $transfers = VerifiedTransfer::create([
 foreach ($transfers as $transfer) {
     print_r($transfer);
 }
+```
+
+## Create FixedInvestments
+
+You can apply your account balance in a CDI-indexed digital fixed income product by creating FixedInvestments.
+Investments can only be created on business days, from 10 AM to 4 PM, Brasília time (GMT-3), and the minimum amount is R$ 1,000.00.
+
+```php
+use StarkBank\FixedInvestment;
+
+$investments = FixedInvestment::create([
+    new FixedInvestment([
+        "amount" => 100000,
+        "type" => "deposit",
+        "tags" => ["reserve"],
+    ])
+]);
+
+foreach ($investments as $investment) {
+    print_r($investment);
+}
+```
+
+## Query FixedInvestments
+
+You can query multiple FixedInvestments according to filters:
+
+```php
+use StarkBank\FixedInvestment;
+
+$investments = FixedInvestment::query([
+    "after" => "2026-11-01",
+    "before" => "2026-11-30",
+    "status" => ["active", "voided"],
+    "limit" => 10,
+]);
+
+foreach ($investments as $investment) {
+    print_r($investment);
+}
+```
+
+## Get a FixedInvestment
+
+After its creation, information on a FixedInvestment may be retrieved by its id:
+
+```php
+use StarkBank\FixedInvestment;
+
+$investment = FixedInvestment::get("5747122364219392");
+
+print_r($investment);
+```
+
+## Withdraw from FixedInvestments
+
+You can withdraw from one or more FixedInvestments by setting the amount that remains in each of them. The difference is withdrawn.
+Send 0 to withdraw everything. A partial withdrawal must withdraw at least R$ 1,000.00 and leave at least R$ 1,000.00 in the investment.
+
+```php
+use StarkBank\FixedInvestment;
+
+$investments = FixedInvestment::patch([
+    ["id" => "5747122364219392", "amount" => 500000],
+    ["id" => "4876029183098880", "amount" => 0],
+]);
+
+foreach ($investments as $investment) {
+    print_r($investment);
+}
+```
+
+## Get the FixedInvestment position
+
+You can get the consolidated position of your FixedInvestments between two dates:
+
+```php
+use StarkBank\FixedInvestment;
+
+$position = FixedInvestment::position(
+    "2026-11-26",
+    "2027-11-26"
+);
+
+print_r($position);
+```
+
+## Query FixedInvestment logs
+
+Logs are pretty important to understand the life cycle of a FixedInvestment:
+
+```php
+use StarkBank\FixedInvestment\Log;
+
+$logs = Log::query([
+    "investmentIds" => ["5747122364219392"],
+    "limit" => 10,
+]);
+
+foreach ($logs as $log) {
+    print_r($log);
+}
+```
+
+## Get a FixedInvestment log
+
+You can get a single FixedInvestment log by its id:
+
+```php
+use StarkBank\FixedInvestment\Log;
+
+$log = Log::get("5188438454173696");
+
+print_r($log);
 ```
 
 ## Preview payment information before executing the payment
