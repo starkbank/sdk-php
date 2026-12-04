@@ -31,6 +31,13 @@ class FixedInvestmentFixture
         return self::waitForStatus($investment->id, "active");
     }
 
+    public static function withdrawAll($id)
+    {
+        // a processing investment cannot be withdrawn, so the withdrawal waits for it to become active first
+        self::waitForStatus($id, "active");
+        FixedInvestment::patch([["id" => $id, "amount" => 0]]);
+    }
+
     public static function waitForStatus($id, $status)
     {
         // investments change status asynchronously, ~25s in sandbox for both "active" and "voided"; the limit counts
@@ -67,6 +74,9 @@ class FixedInvestmentFixture
         // empty body; the only trace of the cause is the PHP warning ("Operation timed out"), so it is captured here
         $warnings = "";
         set_error_handler(function ($severity, $message) use (&$warnings) {
+            if (stripos($message, "timed out") === false) {
+                return false;
+            }
             $warnings .= $message . "\n";
             return true;
         });

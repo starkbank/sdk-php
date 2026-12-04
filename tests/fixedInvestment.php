@@ -16,18 +16,24 @@ class TestFixedInvestment
     {
         $investments = FixedInvestment::create(FixedInvestmentFixture::generateExampleFixedInvestments(1, 100000));
 
-        if (count($investments) != 1) {
-            throw new Exception("failed");
-        }
-        foreach ($investments as $investment) {
-            if (is_null($investment->id) or !($investment instanceof FixedInvestment)) {
+        try {
+            if (count($investments) != 1) {
                 throw new Exception("failed");
             }
-            if ($investment->nominalAmount != 100000 or !in_array($investment->status, ["processing", "active"])) {
-                throw new Exception("failed");
+            foreach ($investments as $investment) {
+                if (is_null($investment->id) or !($investment instanceof FixedInvestment)) {
+                    throw new Exception("failed");
+                }
+                if ($investment->nominalAmount != 100000 or !in_array($investment->status, ["processing", "active"])) {
+                    throw new Exception("failed");
+                }
+                if (!($investment->due instanceof DateTime) or !($investment->created instanceof DateTime)) {
+                    throw new Exception("failed");
+                }
             }
-            if (!($investment->due instanceof DateTime) or !($investment->created instanceof DateTime)) {
-                throw new Exception("failed");
+        } finally {
+            foreach ($investments as $investment) {
+                FixedInvestmentFixture::withdrawAll($investment->id);
             }
         }
     }
@@ -113,18 +119,22 @@ class TestFixedInvestment
     {
         $investment = FixedInvestmentFixture::createActiveInvestment(200000);
 
-        $investments = FixedInvestment::patch([["id" => $investment->id, "amount" => 100000]]);
+        try {
+            $investments = FixedInvestment::patch([["id" => $investment->id, "amount" => 100000]]);
 
-        if (count($investments) != 1) {
-            throw new Exception("failed");
-        }
-        foreach ($investments as $patched) {
-            if (!($patched instanceof FixedInvestment) or $patched->id != $investment->id) {
+            if (count($investments) != 1) {
                 throw new Exception("failed");
             }
-            if ($patched->amount != 100000 or $patched->status != "active") {
-                throw new Exception("failed");
+            foreach ($investments as $patched) {
+                if (!($patched instanceof FixedInvestment) or $patched->id != $investment->id) {
+                    throw new Exception("failed");
+                }
+                if ($patched->amount != 100000 or $patched->status != "active") {
+                    throw new Exception("failed");
+                }
             }
+        } finally {
+            FixedInvestmentFixture::withdrawAll($investment->id);
         }
     }
 
@@ -171,12 +181,16 @@ class TestFixedInvestment
     {
         $investment = FixedInvestmentFixture::createActiveInvestment(100000);
 
-        $this->assertInputErrors(function () use ($investment) {
-            FixedInvestment::patch([["id" => $investment->id, "amount" => 50000]]);
-        });
+        try {
+            $this->assertInputErrors(function () use ($investment) {
+                FixedInvestment::patch([["id" => $investment->id, "amount" => 50000]]);
+            });
 
-        if (FixedInvestment::get($investment->id)->amount != $investment->amount) {
-            throw new Exception("failed");
+            if (FixedInvestment::get($investment->id)->amount != $investment->amount) {
+                throw new Exception("failed");
+            }
+        } finally {
+            FixedInvestmentFixture::withdrawAll($investment->id);
         }
     }
 
@@ -184,12 +198,16 @@ class TestFixedInvestment
     {
         $investment = FixedInvestmentFixture::createActiveInvestment(200000);
 
-        $this->assertInputErrors(function () use ($investment) {
-            FixedInvestment::patch([["id" => $investment->id, "amount" => $investment->amount - 50000]]);
-        });
+        try {
+            $this->assertInputErrors(function () use ($investment) {
+                FixedInvestment::patch([["id" => $investment->id, "amount" => $investment->amount - 50000]]);
+            });
 
-        if (FixedInvestment::get($investment->id)->amount != $investment->amount) {
-            throw new Exception("failed");
+            if (FixedInvestment::get($investment->id)->amount != $investment->amount) {
+                throw new Exception("failed");
+            }
+        } finally {
+            FixedInvestmentFixture::withdrawAll($investment->id);
         }
     }
 
