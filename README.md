@@ -2677,12 +2677,19 @@ It's easy to process events that arrived in your webhook. Remember to pass the
 signature header so the SDK can make sure it's really StarkBank that sent you
 the event.
 
+In the HTTP/2 protocol, header names always arrive in lowercase
+(RFC 9113 §8.2.1). Therefore, the signature header appears as
+`digital-signature` instead of `Digital-Signature`. When looking it up, do not
+distinguish between uppercase and lowercase letters, as in the example below;
+otherwise, your endpoint may reject valid events for considering the signature
+missing.
+
 ```php
 use StarkBank\Event;
 
 $response = listen()  # this is the method you made to get the events posted to your webhook
 
-$event = Event::parse($response->content, $response->headers["Digital-Signature"]);
+$event = Event::parse($response->content, array_change_key_case($response->headers)["digital-signature"]);
 
 if ($event->subscription == "transfer"){
     print_r($event->log->transfer);
