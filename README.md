@@ -2682,7 +2682,7 @@ use StarkBank\Event;
 
 $response = listen()  # this is the method you made to get the events posted to your webhook
 
-$event = Event::parse($response->content, $response->headers["Digital-Signature"]);
+$event = Event::parse($response->content, array_change_key_case($response->headers)["digital-signature"]);
 
 if ($event->subscription == "transfer"){
     print_r($event->log->transfer);
