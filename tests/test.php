@@ -63,6 +63,7 @@ include_once("merchantCountry.php");
 include_once("paymentRequest.php");
 include_once("paymentPreview.php");
 include_once("institution.php");
+include_once("publicKey.php");
 include_once("split.php");
 include_once("splitLog.php");
 include_once("splitReceiver.php");

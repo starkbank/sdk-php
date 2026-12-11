@@ -57,6 +57,7 @@ is as easy as sending a text message to your client!
     - [Webhooks](#create-a-webhook-subscription): Configure your webhook endpoints and subscriptions
     - [WebhookEvents](#process-webhook-events): Manage webhook events
     - [WebhookEventAttempts](#query-failed-webhook-event-delivery-attempts-information): Query failed webhook event deliveries
+    - [PublicKeys](#query-stark-bank-public-keys): Query the public keys used by Stark Bank to sign its messages
     - [Workspaces](#create-a-new-workspace): Manage your accounts
 - [Handling errors](#handling-errors)
 - [Help and Feedback](#help-and-feedback)
@@ -2786,6 +2787,23 @@ use StarkBank\Event\Attempt;
 $attempt = Attempt::get("1616161616161616");
 
 print_r($attempt);
+```
+
+## Query Stark Bank public keys
+
+Some of our responses, such as webhook messages, are signed with our private key. You can query the
+public keys used to verify these signatures. They are ordered from newest to oldest: the most recent one
+is currently in use by the API, and older ones can be used to verify older messages.
+
+```php
+use StarkBank\PublicKey;
+
+$publicKeys = PublicKey::query(["limit" => 1]);
+
+foreach($publicKeys as $publicKey) {
+    print_r($publicKey->content);
+    print_r($publicKey->created);
+}
 ```
 
 ## Create a new Workspace
