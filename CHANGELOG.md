@@ -17,6 +17,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - PublicKey resource with query and page methods
 - BoletoCustomer resource
 - BoletoLink resource
+### Changed
+- core to v0.10.0, which verifies signatures against every Stark public key the API lists (up to 10), not only the newest
 
 ## [2.27.0] - 2026-10-26
 ### Added
