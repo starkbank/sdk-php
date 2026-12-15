@@ -26,6 +26,8 @@ include_once("boleto.php");
 include_once("boletoLog.php");
 include_once("boletoHolmes.php");
 include_once("boletoHolmesLog.php");
+include_once("boletoCustomer.php");
+include_once("boletoLink.php");
 include_once("cardMethod.php");
 include_once("corporateBalance.php");
 include_once("corporateCard.php");

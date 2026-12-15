@@ -35,6 +35,8 @@ is as easy as sending a text message to your client!
     - [Deposits](#query-deposits): Other cash-ins (static Pix QR Codes, manual Pix, etc)
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
+    - [BoletoCustomers](#query-boleto-customers): Find the payers of your boletos
+    - [BoletoLinks](#create-a-boleto-link): Create the page where a payer sees their boletos
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
     - [BoletoPayments](#pay-a-boleto): Pay Boletos
     - [UtilityPayments](#create-utility-payments): Pay Utility bills (water, light, etc.)
@@ -1142,6 +1144,48 @@ use StarkBank\BoletoHolmes\Log;
 $log = Log::get("5976467733217280");
 print_r($log)
 ```
+
+## Query boleto customers
+
+Each payer of your boletos is a BoletoCustomer, one per tax ID. Use it to find the customer id needed to create a boleto link.
+
+```php
+use StarkBank\BoletoCustomer;
+
+$customers = BoletoCustomer::query(["taxId" => "012.345.678-90", "limit" => 10]);
+
+foreach($customers as $customer){
+    print_r($customer);
+}
+```
+
+## Get a boleto customer
+
+To get a single customer by its id, run:
+
+```php
+use StarkBank\BoletoCustomer;
+
+$customer = BoletoCustomer::get("5656565656565656");
+
+print_r($customer);
+```
+
+## Create a boleto link
+
+The boleto link is the page where a payer sees every boleto issued to them by your workspace. Send this link to your payers
+instead of the boleto PDF url, which requires authentication. The link shows every boleto of that payer, never expires and
+cannot be revoked: send it only to the payer. Creating it again for the same customer returns the same link.
+
+```php
+use StarkBank\BoletoLink;
+
+$link = BoletoLink::create("5656565656565656", ["tony@starkindustries.com"]);
+
+print_r($link);
+```
+
+**Note**: The emails are optional. Each call with emails sends the link to each address again.
 
 ## Pay a BR Code
 
