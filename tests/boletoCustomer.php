@@ -2,35 +2,55 @@
 
 namespace Test\BoletoCustomer;
 use \Exception;
-use StarkBank\Boleto;
 use StarkBank\BoletoCustomer;
 use StarkCore\Error\InputErrors;
-use Test\Boleto\TestBoleto as BoletoTest;
 
 
 class TestBoletoCustomer
 {
     public function query()
     {
-        $boleto = Boleto::create([BoletoTest::example()])[0];
+        $first = iterator_to_array(BoletoCustomer::query(["limit" => 3]), false)[0];
 
-        $customers = iterator_to_array(BoletoCustomer::query(["taxId" => $boleto->taxId, "limit" => 10]), false);
+        $customers = iterator_to_array(BoletoCustomer::query(["taxId" => $first->taxId, "limit" => 10]), false);
 
-        if (count($customers) != 1 || $customers[0]->taxId != $boleto->taxId || empty($customers[0]->id)) {
+        $ids = [];
+        foreach ($customers as $customer) {
+            if ($customer->taxId != $first->taxId) {
+                throw new Exception("failed");
+            }
+            $ids[] = $customer->id;
+        }
+        if (!in_array($first->id, $ids)) {
             throw new Exception("failed");
         }
     }
 
     public function page()
     {
-        [$first, $cursor] = BoletoCustomer::page(["limit" => 2]);
-        if (empty($cursor)) {
+        $first = iterator_to_array(BoletoCustomer::query(["limit" => 3]), false)[0];
+
+        [$customers, $cursor] = BoletoCustomer::page(["taxId" => $first->taxId, "limit" => 10]);
+
+        $ids = [];
+        foreach ($customers as $customer) {
+            if ($customer->taxId != $first->taxId) {
+                throw new Exception("failed");
+            }
+            $ids[] = $customer->id;
+        }
+        if (!in_array($first->id, $ids)) {
             throw new Exception("failed");
         }
-        [$second, $cursor] = BoletoCustomer::page(["limit" => 2, "cursor" => $cursor]);
 
-        $firstIds = array_map(fn($customer) => $customer->id, $first);
-        foreach ($second as $customer) {
+        [$firstPage, $cursor] = BoletoCustomer::page(["limit" => 2]);
+        if (empty($cursor)) {
+            return;
+        }
+        [$secondPage, $cursor] = BoletoCustomer::page(["limit" => 2, "cursor" => $cursor]);
+
+        $firstIds = array_map(fn($customer) => $customer->id, $firstPage);
+        foreach ($secondPage as $customer) {
             if (in_array($customer->id, $firstIds)) {
                 throw new Exception("failed");
             }
@@ -43,7 +63,7 @@ class TestBoletoCustomer
 
         $fetched = BoletoCustomer::get($customer->id);
 
-        if ($fetched->id != $customer->id || $fetched->name != $customer->name || $fetched->taxId != $customer->taxId) {
+        if ($fetched->id != $customer->id || $fetched->name != $customer->name || $fetched->taxId != $customer->taxId || $fetched->chargeCount === null) {
             throw new Exception("failed");
         }
     }

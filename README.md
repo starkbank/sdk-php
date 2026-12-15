@@ -1147,7 +1147,7 @@ print_r($log)
 
 ## Query boleto customers
 
-Each payer of your boletos is a BoletoCustomer, one per tax ID. Use it to find the customer id needed to create a boleto link.
+The payer of your boletos. A BoletoCustomer is created with the first boleto issued to a tax ID and updated with the name and address of the next boletos issued to it. Use it to find the customer id needed to create a boleto link.
 
 ```php
 use StarkBank\BoletoCustomer;

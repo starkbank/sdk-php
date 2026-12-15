@@ -17,12 +17,13 @@ class BoletoCustomer extends SubResource
     public $phone;
     public $tags;
     public $address;
+    public $chargeCount;
 
     /**
     # BoletoCustomer object
 
-    The BoletoCustomer object represents a payer of your boletos. There is one BoletoCustomer per tax ID in your workspace:
-    each new boleto for that tax ID updates the name and address of its BoletoCustomer.
+    The BoletoCustomer object represents the payer of your boletos. A BoletoCustomer is created with the first boleto
+    issued to a tax ID and updated with the name and address of the next boletos issued to it.
     Use it to find the customer id needed to create a BoletoLink.
 
     ## Attributes (return-only):
@@ -33,6 +34,7 @@ class BoletoCustomer extends SubResource
         - phone [string]: customer phone number. May be null. ex: "+5511999999999"
         - tags [array of strings]: array of strings for tagging. ex: ["travel", "food"]
         - address [array]: customer address with the keys streetLine1, streetLine2, district, city, zipCode and stateCode
+        - chargeCount [array]: number of boletos of this customer. Keys: "pending" and "overdue". ex: ["pending" => 2, "overdue" => 1]
      */
     function __construct(array $params)
     {
@@ -43,6 +45,7 @@ class BoletoCustomer extends SubResource
         $this->phone = Checks::checkParam($params, "phone");
         $this->tags = Checks::checkParam($params, "tags");
         $this->address = Checks::checkParam($params, "address");
+        $this->chargeCount = Checks::checkParam($params, "chargeCount");
 
         Checks::checkParams($params);
     }
