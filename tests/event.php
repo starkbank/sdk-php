@@ -112,7 +112,8 @@ class TestEvent
         $event_1 = Event::parse(self::CONTENT, self::VALID_SIGNATURE);
         $event_2 = Event::parse(self::CONTENT, self::VALID_SIGNATURE); // using cache
 
-        if ($event_1->id != $event_2->id) {
+        // print_r instead of ==: the invoice log holds DateInterval objects, which PHP cannot compare with ==
+        if (print_r($event_1, true) !== print_r($event_2, true)) {
             throw new Exception("failed");
         }
     }
