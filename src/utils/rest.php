@@ -39,7 +39,7 @@ class Rest
         );
     }
 
-    public static function getId($user, $resource, $id)
+    public static function getId($user, $resource, $id, $query = [])
     {
         return \StarkCore\Utils\Rest::getId(
             self::getSdkVersion(),
@@ -50,7 +50,7 @@ class Rest
             $id,
             Settings::getLanguage(),
             Settings::getTimeout(),
-            []
+            $query
         );
     }
 

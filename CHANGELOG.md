@@ -13,6 +13,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+### Fixed
+- expand parameter ignored by CorporateCard::get and CorporateHolder::get
 
 ## [2.28.0] - 2026-12-15
 ### Added
