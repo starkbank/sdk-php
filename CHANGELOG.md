@@ -49,6 +49,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - Merchant Installment resource
 - Merchant Purchase resource
 - Merchant Card resource
+### Changed
+- Event log is now parsed into MerchantCard\Log, MerchantInstallment\Log and MerchantPurchase\Log objects for merchant-card, merchant-installment and merchant-purchase subscriptions, which were returned as arrays before. Code that reads these logs as arrays must be updated
 
 ## [2.23.0] - 2025-11-03
 ### Added
