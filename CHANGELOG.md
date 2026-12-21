@@ -14,6 +14,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 ## [Unreleased]
 ### Added
+- FixedInvestment resource with create, get, query, page, patch and position methods, FixedInvestment\Log sub-resource and FixedInvestment\Position
 - CostCenter resource
 ### Fixed
 - expand parameter ignored by CorporateCard::get and CorporateHolder::get
