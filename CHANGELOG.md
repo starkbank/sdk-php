@@ -15,6 +15,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 ## [Unreleased]
 ### Added
 - CostCenter resource
+- ApiClient user
 ### Fixed
 - expand parameter ignored by CorporateCard::get and CorporateHolder::get
 
