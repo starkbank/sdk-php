@@ -170,8 +170,8 @@ class Rest
             $resource,
             $entities,
             Settings::getLanguage(),
-            Settings::getTimeout(),
-            []
+            [],
+            Settings::getTimeout()
         );
     }
 

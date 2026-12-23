@@ -17,6 +17,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - CostCenter resource
 ### Fixed
 - expand parameter ignored by CorporateCard::get and CorporateHolder::get
+- PHP warning raised by SplitProfile::put, which passed the timeout in place of the query
 
 ## [2.29.0] - 2026-12-18
 ### Changed
